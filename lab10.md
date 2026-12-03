@@ -15,7 +15,7 @@ The two primitives covered:
 
 - `transactions_faker` from [Lab 1](./lab1.md)
 - Confluent Cloud Flink compute pool with AI features enabled
-- A Google AI API key — generate one at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
+- Confluent Managed Model Access or Google AI API key — generate one at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
 - Java 11 and Maven (for the UDF JAR in Part 2)
 - Confluent CLI installed and logged in
 
@@ -23,7 +23,7 @@ The two primitives covered:
 
 ## Part 1 — Real-time Fraud Detection with `ML_PREDICT`
 
-### 0 — Create a Google AI Connection
+### 0 — Create a Google AI Connection (if not using Confluent Managed Models)
 
 A **connection** stores your provider credentials once and is reused across models.
 
@@ -44,9 +44,30 @@ SHOW CONNECTIONS;
 
 ---
 
-### 1 — Register a Fraud Detection Model
+### 1 — Register a Fraud Detection Model (Confluent Managed or self provided)
 
-Register Gemini as a Flink SQL model. The system prompt turns the general-purpose LLM into a purpose-built fraud classifier.
+Register Confuent Managed Anthropic model as a Flink SQL model. The system prompt turns the general-purpose LLM into a purpose-built fraud classifier.
+
+```sql
+CREATE MODEL fraud_classifier
+INPUT  (transaction_details STRING)
+OUTPUT (risk_level STRING)
+COMMENT 'Classifies each transaction as LOW, MEDIUM, or HIGH fraud risk'
+WITH (
+  'provider'                = 'googleai',
+  'task'                    = 'classification',
+  'confluent.model' = 'anthropic.claude-sonnet-4-6',
+  'confluent.system_prompt'  = 'You are a fraud detection model for a retail bank.
+You receive a single line describing a transaction in the format:
+  amount:<value>, type:<value>, status:<value>, merchant:<value>
+Classify the fraud risk and reply with exactly one word: LOW, MEDIUM, or HIGH.
+HIGH: amount over 5000, or Failed status with payment type, or unknown merchant.
+MEDIUM: amount 1000-5000, or recurring failed statuses.
+LOW: small amounts, successful status, recognizable merchant.'
+);
+```
+
+Or register Gemini as a Flink SQL model. The system prompt turns the general-purpose LLM into a purpose-built fraud classifier.
 
 ```sql
 CREATE MODEL fraud_classifier
