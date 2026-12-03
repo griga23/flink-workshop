@@ -1,6 +1,6 @@
 # Lab 10: AI Model Inference and Streaming Agents
 
-In this lab we integrate **Google Gemini** directly into Flink SQL pipelines using Confluent LLM integrations.
+In this lab we integrate **LLM Models** directly into Flink SQL pipelines using Confluent LLM integrations.
 
 **Scenario:** A bank wants to flag risky transactions in real time with AI, and power a customer support agent that can look up live account data using a custom Java function.
 
