@@ -54,7 +54,7 @@ INPUT  (transaction_details STRING)
 OUTPUT (risk_level STRING)
 COMMENT 'Classifies each transaction as LOW, MEDIUM, or HIGH fraud risk'
 WITH (
-  'provider'                = 'googleai',
+  'provider'                = 'confluent',
   'task'                    = 'classification',
   'confluent.model' = 'anthropic.claude-sonnet-4-6',
   'confluent.system_prompt'  = 'You are a fraud detection model for a retail bank.
